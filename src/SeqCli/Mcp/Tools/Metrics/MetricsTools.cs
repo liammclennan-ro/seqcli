@@ -116,7 +116,7 @@ class MetricsTools(McpSession session, SeqConnection connection)
         [Description("The upper bound for the search range.")]
         DateTimeOffset to,
         [Description("The dimension accessor, e.g. `cpu.mode`.")]
-        string? dimension = null,
+        string dimension,
         CancellationToken cancellationToken = default)
     {
         var values = await connection.Metrics.ListDimensionValuesAsync(dimension, limit, from.UtcDateTime, to.UtcDateTime,

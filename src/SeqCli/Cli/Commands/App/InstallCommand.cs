@@ -76,7 +76,7 @@ class InstallCommand : Command
                 return 1;
             }
 
-            feedId = feeds.Single().Id;
+            feedId = feeds.Single().Id!;
         }
 
         var app = await connection.Apps.InstallPackageAsync(feedId, _packageId, _version);

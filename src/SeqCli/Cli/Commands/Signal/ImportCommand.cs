@@ -71,7 +71,7 @@ class ImportCommand : Command
                 if (src == null) continue;
 
                 SignalEntity dest;
-                if (_merge)
+                if (_merge && src.Id != null)
                 {
                     try
                     {

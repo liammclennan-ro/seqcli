@@ -24,6 +24,7 @@ using SeqCli.Config;
 using SeqCli.Signals;
 using SeqCli.Syntax;
 using SeqCli.Util;
+using Serilog;
 
 namespace SeqCli.Cli.Commands.Alert;
 
@@ -128,6 +129,12 @@ class CreateCommand : Command
 
     protected override async Task<int> Run()
     {
+        if (_title == null)
+        {
+            Log.Error("A `title` is required");
+            return 1;
+        }
+
         var config = RuntimeConfigurationLoader.Load(_storagePath);
         var connection = SeqConnectionFactory.Connect(_connection, config);
 
@@ -215,7 +222,7 @@ class CreateCommand : Command
         {
             Kind = JoinKind.Lateral,
             SetFunctionCall = parsed.Expression,
-            Alias = parsed.Alias
+            Alias = parsed.Alias ?? throw new ArgumentException($"The lateral join `{lateral}` requires an alias, in the form `<setFunctionCall> as <alias>`.")
         };
     }
 }

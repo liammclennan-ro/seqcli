@@ -25,10 +25,13 @@ static class SignalExpressionPartExtensions
     {
         return expr.Kind switch
         {
-            SignalExpressionKind.Signal => [expr.SignalId],
-            SignalExpressionKind.Intersection or SignalExpressionKind.Union => expr.Left.ReferencedSignalIds()
-                .Concat(expr.Right.ReferencedSignalIds()),
+            SignalExpressionKind.Signal => [expr.SignalId ?? throw MissingOperand(expr)],
+            SignalExpressionKind.Intersection or SignalExpressionKind.Union => (expr.Left ?? throw MissingOperand(expr)).ReferencedSignalIds()
+                .Concat((expr.Right ?? throw MissingOperand(expr)).ReferencedSignalIds()),
             _ => throw new ArgumentOutOfRangeException(nameof(expr))
         };
     }
+
+    static ArgumentException MissingOperand(SignalExpressionPart expr)
+        => new($"The `{expr.Kind}` signal expression is incomplete.", nameof(expr));
 }

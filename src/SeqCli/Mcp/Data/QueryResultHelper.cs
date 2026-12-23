@@ -109,12 +109,12 @@ static class QueryResultHelper
         output.WriteLine(result.Error);
         output.WriteLine();
             
-        foreach (var reason in result.Reasons)
+        foreach (var reason in result.Reasons ?? [])
         {
             output.WriteLine($" - {reason}");
         }
             
-        if (result.Reasons.Length > 0)
+        if (result.Reasons?.Length > 0)
             output.WriteLine();
 
         if (!string.IsNullOrWhiteSpace(result.Suggestion))

@@ -46,7 +46,7 @@ class UninstallCommand : Command
 
         var toRemove = _id != null ? [await connection.Apps.FindAsync(_id)]
             : (await connection.Apps.ListAsync())
-                .Where(app => _packageId == app.Package.PackageId) 
+                .Where(app => _packageId == app.Package?.PackageId) 
                 .ToArray();
 
         if (!toRemove.Any())

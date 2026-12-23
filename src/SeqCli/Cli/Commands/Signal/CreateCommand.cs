@@ -88,7 +88,9 @@ class CreateCommand : Command
         var signal = await connection.Signals.TemplateAsync();
         signal.OwnerId = null;
 
-        signal.Title = _title;
+        if (_title != null)
+            signal.Title = _title;
+
         signal.Description = _description;
         signal.IsProtected = _isProtected;
 

@@ -53,7 +53,8 @@ class EventColumnsFeature : CommandFeature
                 var signalEntity = await connection.Signals.FindAsync(signalId);
                 foreach (var column in signalEntity.Columns)
                 {
-                    columns.Add(column.Expression);
+                    if (column.Expression != null)
+                        columns.Add(column.Expression);
                 }
             }
         }

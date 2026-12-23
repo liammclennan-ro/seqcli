@@ -44,14 +44,16 @@ class McpSession
 
     public string ImportSearchResult(EventEntity evt)
     {
+        var eventId = evt.Id ?? throw new ArgumentException("The event has no id.", nameof(evt));
+
         lock (_sync)
         {
-            if (_eventIdToResult.TryGetValue(evt.Id, out var existing))
+            if (_eventIdToResult.TryGetValue(eventId, out var existing))
                 return FormatResultId(existing.Item1);
             var resultId = _nextId;
             _nextId += 1;
-            _resultIdToEventId.Add(resultId, evt.Id);
-            _eventIdToResult.Add(evt.Id, (resultId, evt));
+            _resultIdToEventId.Add(resultId, eventId);
+            _eventIdToResult.Add(eventId, (resultId, evt));
             return FormatResultId(resultId);
         }
     }

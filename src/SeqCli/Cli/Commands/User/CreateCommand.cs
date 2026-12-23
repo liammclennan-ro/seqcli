@@ -84,6 +84,12 @@ class CreateCommand : Command
 
     protected override async Task<int> Run()
     {
+        if (_username == null)
+        {
+            Log.Error("A `name` is required");
+            return 1;
+        }
+
         var config = RuntimeConfigurationLoader.Load(_storagePath);
         var connection = SeqConnectionFactory.Connect(_connection, config);
 
@@ -133,7 +139,7 @@ class CreateCommand : Command
                 return 1;
             }
 
-            user.RoleIds.Add(role.Id);
+            user.RoleIds.Add(role.Id!);
         }
 
         if (_filter != null)

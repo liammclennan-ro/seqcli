@@ -214,7 +214,7 @@ class BenchCommand : Command
     }
 
     static async Task IngestionBenchmark(Logger reportingLogger, string runId, SeqConnection connection, string? apiKey, 
-        string seqVersion, bool isQueryBench, CancellationToken cancellationToken = default)
+        string? seqVersion, bool isQueryBench, CancellationToken cancellationToken = default)
     {
         reportingLogger.Information(
             "Ingestion bench run {RunId} against {ServerUrl} ({SeqVersion})",
@@ -236,7 +236,7 @@ class BenchCommand : Command
     }
 
     async Task<QueryBenchRunResults> QueryBenchmark(Logger reportingLogger, string runId, SeqConnection connection,
-        string seqVersion, TimeSpan? timeout)
+        string? seqVersion, TimeSpan? timeout)
     {
         var cases = ReadCases(_cases);
         QueryBenchRunResults queryBenchRunResults = new(reportingLogger);
@@ -262,7 +262,9 @@ class BenchCommand : Command
                     timeout
                 );
         
-                timings.PushElapsed(response.Statistics.ElapsedMilliseconds);
+                var statistics = response.Statistics ??
+                    throw new InvalidDataException("The query result did not include execution statistics.");
+                timings.PushElapsed(statistics.ElapsedMilliseconds);
 
                 if (response.Rows != null)
                 {

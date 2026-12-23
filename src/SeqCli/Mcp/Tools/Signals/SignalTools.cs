@@ -32,7 +32,7 @@ class SignalTools(SeqConnection connection)
     public async Task<SignalSummary[]> ListSignalsAsync(CancellationToken cancellationToken)
     {
         return (await connection.Signals.ListAsync(shared: true, partial: true, cancellationToken: cancellationToken))
-            .Select(s => new SignalSummary { Id = s.Id, Title = s.Title })
+            .Select(s => new SignalSummary { Id = s.Id!, Title = s.Title })
             .ToArray();
     }
 }

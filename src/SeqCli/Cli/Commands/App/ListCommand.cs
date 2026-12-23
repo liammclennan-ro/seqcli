@@ -48,7 +48,7 @@ class ListCommand : Command
         var list = Id != null ? [await connection.Apps.FindAsync(Id)]
             :
             (await connection.Apps.ListAsync())
-            .Where(ak => PackageId == null || PackageId == ak.Package.PackageId);
+            .Where(ak => PackageId == null || PackageId == ak.Package?.PackageId);
 
         _output.GetOutputFormat(config).ListEntities(list);
             

@@ -33,7 +33,7 @@ class ApplyCommand: Command
     readonly ConnectionFeature _connection;
     readonly StoragePathFeature _storagePath;
 
-    readonly Dictionary<string, object> _settings = new();
+    readonly Dictionary<string, object?> _settings = new();
     readonly List<(string Name, string? Filename)> _fileSettings = new();
     readonly List<string> _stdinSettingNames = new();
 
@@ -100,6 +100,6 @@ class ApplyCommand: Command
     {
         // Values aren't trimmed; some settings might include leading/trailing whitespace. They're
         // sent as strings, as in `setting set`, and converted to the setting's type by the server.
-        _settings[name.Trim()] = string.IsNullOrEmpty(value) ? null! : value;
+        _settings[name.Trim()] = string.IsNullOrEmpty(value) ? null : value;
     }
 }

@@ -72,10 +72,22 @@ class CreateCommand : Command
 
     protected override async Task<int> Run()
     {
+        if (_title == null)
+        {
+            Log.Error("A `title` is required");
+            return 1;
+        }
+
+        if (_appId == null)
+        {
+            Log.Error("A `app` is required");
+            return 1;
+        }
+
         var config = RuntimeConfigurationLoader.Load(_storagePath);
         var connection = SeqConnectionFactory.Connect(_connection, config);
         
-        AppInstanceEntity instance = await connection.AppInstances.TemplateAsync(_appId)!;
+        AppInstanceEntity instance = await connection.AppInstances.TemplateAsync(_appId);
 
         bool ValidateSettingName(string settingName)
         {

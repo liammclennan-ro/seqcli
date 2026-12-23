@@ -108,7 +108,7 @@ class TraceCommand : Command
         if (!string.IsNullOrWhiteSpace(result.Error))
         {
             Log.Error("Could not retrieve trace: {ErrorMessage}", result.Error);
-            foreach (var reason in result.Reasons)
+            foreach (var reason in result.Reasons ?? [])
                 Log.Error("{Reason}", reason);
             return 1;
         }

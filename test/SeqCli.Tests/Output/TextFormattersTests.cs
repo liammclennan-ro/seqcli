@@ -138,7 +138,7 @@ public class TextFormattersTests
     }
 
     static string At(EventEntity evt) =>
-        DateTimeOffset.ParseExact(evt.Timestamp, "o", CultureInfo.InvariantCulture).ToLocalTime().ToString("o");
+        DateTimeOffset.ParseExact(evt.Timestamp!, "o", CultureInfo.InvariantCulture).ToLocalTime().ToString("o");
 
     static string RenderText(EventEntity evt, params string[] columns) =>
         RenderText(EventEntityJson.ToEventJson(evt), TextFormatters.PlainOutputTemplate(columns));

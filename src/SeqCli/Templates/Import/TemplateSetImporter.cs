@@ -131,7 +131,7 @@ static class TemplateSetImporter
         }
 
         var parameters = resourceGroup.Links["Items"].Template.Contains("shared")
-            ? new Dictionary<string, object>
+            ? new Dictionary<string, object?>
             {
                 ["shared"] = true
             }
@@ -146,12 +146,12 @@ static class TemplateSetImporter
     static async Task<string> CreateEntityAsync(SeqConnection connection, ResourceGroup resourceGroup, object entity)
     {
         var response = await connection.Client.PostAsync<object, GenericEntity>(resourceGroup, "Items", entity);
-        return response.Id;
+        return response.Id ?? throw new InvalidOperationException("The server did not return an id for the created entity.");
     }
 
     static async Task<bool> CheckEntityExistenceAsync(SeqConnection connection, ResourceGroup resourceGroup, string id)
     {
-        var link = resourceGroup.Links["Item"].GetUri(new Dictionary<string, object>
+        var link = resourceGroup.Links["Item"].GetUri(new Dictionary<string, object?>
         {
             ["id"] = id
         });
@@ -161,7 +161,7 @@ static class TemplateSetImporter
 
     static async Task UpdateEntityAsync(SeqConnection connection, ResourceGroup resourceGroup, object entity, string id)
     {
-        await connection.Client.PutAsync(resourceGroup, "Item", entity, new Dictionary<string, object>
+        await connection.Client.PutAsync(resourceGroup, "Item", entity, new Dictionary<string, object?>
         {
             ["id"] = id
         });            

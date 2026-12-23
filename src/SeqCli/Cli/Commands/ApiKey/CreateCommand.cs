@@ -95,6 +95,12 @@ class CreateCommand : Command
 
     protected override async Task<int> Run()
     {
+        if (_title == null)
+        {
+            Log.Error("A `title` is required");
+            return 1;
+        }
+
         var config = RuntimeConfigurationLoader.Load(_storagePath);
         
         var connection = await TryConnectAsync(config);

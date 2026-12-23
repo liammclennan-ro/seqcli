@@ -5,6 +5,7 @@ using SeqCli.Api;
 using SeqCli.Cli.Features;
 using SeqCli.Config;
 using SeqCli.Util;
+using Serilog;
 
 // ReSharper disable once UnusedType.Global
 
@@ -51,6 +52,12 @@ class CreateCommand : Command
 
     protected override async Task<int> Run()
     {
+        if (_title == null)
+        {
+            Log.Error("A `title` is required");
+            return 1;
+        }
+
         var config = RuntimeConfigurationLoader.Load(_storagePath);
         var connection = SeqConnectionFactory.Connect(_connection, config);
 
@@ -61,10 +68,11 @@ class CreateCommand : Command
         workspace.Description = _description;
         workspace.IsProtected = _isProtected;
 
-        workspace.Content.DashboardIds.AddRange(_include.Where(s => s?.StartsWith("dashboard-") ?? false));
-        workspace.Content.QueryIds.AddRange(_include.Where(s => s?.StartsWith("sqlquery-") ?? false));
-        workspace.Content.SignalIds.AddRange(_include.Where(s => s?.StartsWith("signal-") ?? false));
-        workspace.Content.ViewIds.AddRange(_include.Where(s => s?.StartsWith("view-") ?? false));
+        var include = _include.OfType<string>().ToArray();
+        workspace.Content.DashboardIds.AddRange(include.Where(s => s.StartsWith("dashboard-")));
+        workspace.Content.QueryIds.AddRange(include.Where(s => s.StartsWith("sqlquery-")));
+        workspace.Content.SignalIds.AddRange(include.Where(s => s.StartsWith("signal-")));
+        workspace.Content.ViewIds.AddRange(include.Where(s => s.StartsWith("view-")));
 
         workspace = await connection.Workspaces.AddAsync(workspace);
 

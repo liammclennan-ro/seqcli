@@ -78,7 +78,7 @@ class TemplateSetExporter
         await ExportTemplates<RetentionPolicyEntity>(
             id => _connection.RetentionPolicies.FindAsync(id),
             () => _connection.RetentionPolicies.ListAsync(),
-            retentionPolicy => retentionPolicy.Id.Replace("retentionpolicy-", ""),
+            retentionPolicy => retentionPolicy.Id!.Replace("retentionpolicy-", ""),
             templateValueMap);
         
         await ExportTemplates<ExpressionIndexEntity>(
@@ -86,7 +86,7 @@ class TemplateSetExporter
             () => _connection.ExpressionIndexes.ListAsync(),
             expressionIndex => expressionIndex.Expression.All(char.IsLetterOrDigit) 
                 ? expressionIndex.Expression 
-                : expressionIndex.Id.Replace("expressionindex-", ""),
+                : expressionIndex.Id!.Replace("expressionindex-", ""),
             templateValueMap);
         
         await ExportTemplates<ViewEntity>(
@@ -121,7 +121,7 @@ class TemplateSetExporter
         foreach (var entity in entities)
         {
             var filename = OutputFilename<TEntity>(getTitle(entity));
-            templateValueMap.AddReferencedTemplate(entity.Id, Path.GetFileName(filename));
+            templateValueMap.AddReferencedTemplate(entity.Id!, Path.GetFileName(filename));
             await using var f = File.Create(filename);
             await using var w = new StreamWriter(f, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             await TemplateWriter.WriteTemplateAsync(w, entity, templateValueMap);

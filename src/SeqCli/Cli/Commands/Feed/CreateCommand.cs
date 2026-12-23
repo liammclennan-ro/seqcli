@@ -67,6 +67,18 @@ class CreateCommand : Command
 
     protected override async Task<int> Run()
     {
+        if (_name == null)
+        {
+            Log.Error("A `name` is required");
+            return 1;
+        }
+
+        if (_location == null)
+        {
+            Log.Error("A `location` is required");
+            return 1;
+        }
+
         var config = RuntimeConfigurationLoader.Load(_storagePath);
         var connection = SeqConnectionFactory.Connect(_connection, config);
 

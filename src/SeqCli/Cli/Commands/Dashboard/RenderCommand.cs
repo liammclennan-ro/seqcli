@@ -168,7 +168,9 @@ class RenderCommand : Command
         var sql = new QueryBuilder();
 
         foreach (var measurement in query.Measurements)
-            sql.Select(measurement.Value, measurement.Label);
+            sql.Select(
+                measurement.Value ?? throw new InvalidOperationException("The chart query includes a measurement with no value."),
+                measurement.Label);
 
         sql.From = query.DataSource.ToString().ToLowerInvariant();
 
