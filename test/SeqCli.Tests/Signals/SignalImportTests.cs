@@ -1,4 +1,7 @@
 #nullable enable
+using System;
+using System.IO;
+using System.Threading.Tasks;
 using Seq.Api.Model.Signals;
 using SeqCli.Cli.Commands.Signal;
 using SeqCli.Output;
@@ -33,6 +36,24 @@ public class SignalImportTests
         };
 
         AssertIsExpected(ImportCommand.ReadSignal(OutputFormat.EntityToJson(signal).ToJsonString()));
+    }
+
+    [Fact]
+    public async Task NullLinesAreSkipped()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllTextAsync(path, "null\n\nnull\n");
+
+            // No server is contacted, because there are no signals to import.
+            var import = Task.Run(() => new ImportCommand().Invoke(["-i", path, "--storage", Path.GetTempPath()]));
+            Assert.Equal(0, await import.WaitAsync(TimeSpan.FromSeconds(10)));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     static void AssertIsExpected(SignalEntity? signal)

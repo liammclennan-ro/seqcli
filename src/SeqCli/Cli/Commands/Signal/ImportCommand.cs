@@ -53,8 +53,7 @@ class ImportCommand : Command
         var connection = SeqConnectionFactory.Connect(_connection, config);
 
         using var input = _fileInputFeature.OpenSingleInput();
-        var line = await input.ReadLineAsync();
-        while (line != null)
+        while (await input.ReadLineAsync() is { } line)
         {
             if (!string.IsNullOrWhiteSpace(line))
             {
@@ -99,8 +98,6 @@ class ImportCommand : Command
                     await connection.Signals.AddAsync(dest);
                 }
             }
-
-            line = await input.ReadLineAsync();
         }
 
         return 0;
