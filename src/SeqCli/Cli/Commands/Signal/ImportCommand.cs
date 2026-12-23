@@ -13,11 +13,10 @@
 // limitations under the License.
 
 using System;
-using System.IO;
+using System.Text.Json;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
 using Seq.Api.Model.Signals;
+using Seq.Api.Serialization;
 using SeqCli.Api;
 using SeqCli.Cli.Features;
 using SeqCli.Config;
@@ -34,11 +33,6 @@ class ImportCommand : Command
     readonly StoragePathFeature _storagePath;
     
     bool _merge;
-
-    readonly JsonSerializer _serializer = JsonSerializer.Create(
-        new JsonSerializerSettings{
-            Converters = { new StringEnumConverter() }
-        });
 
     public ImportCommand()
     {
@@ -67,7 +61,7 @@ class ImportCommand : Command
                 // Explicitly copying fields here ensures we don't try copying links or ids; for other
                 // entity types it'll ensure we notice places that "referential integrity" has to be
                 // maintained.
-                var src = _serializer.Deserialize<SignalEntity>(new JsonTextReader(new StringReader(line)));
+                var src = ReadSignal(line);
                 if (src == null) continue;
 
                 SignalEntity dest;
@@ -111,4 +105,7 @@ class ImportCommand : Command
 
         return 0;
     }
+
+    internal static SignalEntity? ReadSignal(string json)
+        => JsonSerializer.Deserialize<SignalEntity>(json, SerializationOptions.Options);
 }

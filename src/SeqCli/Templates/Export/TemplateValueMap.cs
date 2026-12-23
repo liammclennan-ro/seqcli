@@ -2,7 +2,8 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using Newtonsoft.Json;
+using System.Text.Json;
+using Seq.Api.Serialization;
 
 namespace SeqCli.Templates.Export;
 
@@ -54,7 +55,7 @@ class TemplateValueMap
 
         if (value != null && _argProperties.TryGetValue(pi, out var arg))
         {
-            var jsonStringArg = JsonConvert.SerializeObject(arg);
+            var jsonStringArg = JsonSerializer.Serialize(arg, SerializationOptions.Options);
             raw = $"arg({jsonStringArg})";
             return true;
         }
@@ -80,7 +81,7 @@ class TemplateValueMap
 
     static string FormatReference(string name)
     {
-        var jsonStringName = JsonConvert.SerializeObject(name);
+        var jsonStringName = JsonSerializer.Serialize(name, SerializationOptions.Options);
         return $"ref({jsonStringName})";
     }
 }

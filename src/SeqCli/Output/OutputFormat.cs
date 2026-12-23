@@ -13,16 +13,15 @@
 // limitations under the License.
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
 using Seq.Api.Model;
 using Seq.Api.Model.Data;
 using Seq.Api.Model.Events;
+using Seq.Api.Serialization;
 using Seq.Syntax.Templates;
 using Seq.Syntax.Templates.Encoding;
 using Seq.Syntax.Templates.Themes;
@@ -40,15 +39,6 @@ sealed class OutputFormat
     readonly OutputSyntax _syntax;
     readonly ExpressionTemplate? _eventFormatter;
     readonly ExpressionTemplate _jsonValueFormatter;
-
-    readonly JsonSerializer _serializer = JsonSerializer.CreateDefault(new JsonSerializerSettings
-    {
-        DateParseHandling = DateParseHandling.None,
-        Converters =
-        {
-            new StringEnumConverter()
-        }
-    });
 
     public OutputFormat(
         OutputSyntax syntax,
@@ -142,19 +132,15 @@ sealed class OutputFormat
     {
         if (entity == null) throw new ArgumentNullException(nameof(entity));
 
-        var jo = JObject.FromObject(
-            entity,
-            _serializer);
+        var jo = EntityToJson(entity);
 
         if (Json)
         {
-            jo.Remove("Links");
-            WriteJsonValue(ToSystemTextJson.FromNewtonsoft(jo));
+            WriteJsonValue(jo);
         }
         else if (Text)
         {
-            var dyn = (dynamic) jo;
-            Console.WriteLine($"{entity.Id} {dyn.Title ?? dyn.Name ?? dyn.Username ?? dyn.Expression}");
+            Console.WriteLine($"{entity.Id} {jo["Title"] ?? jo["Name"] ?? jo["Username"] ?? jo["Expression"]}");
         }
         else
         {
@@ -168,11 +154,7 @@ sealed class OutputFormat
 
         if (Json)
         {
-            var jo = value is ICollection and not (IDictionary or JToken) ?
-                (JToken)JArray.FromObject(value, _serializer) :
-                JObject.FromObject(value, _serializer);
-
-            WriteJsonValue(ToSystemTextJson.FromNewtonsoft(jo));
+            WriteJsonValue(ObjectToJson(value));
         }
         else if (Text)
         {
@@ -183,6 +165,21 @@ sealed class OutputFormat
             NativeFormatter.WriteValue(Console.Out, value);
             Console.WriteLine();
         }
+    }
+
+    internal static JsonObject EntityToJson(Entity entity)
+    {
+        var jo = JsonSerializer.SerializeToNode(entity, entity.GetType(), SerializationOptions.Options)!.AsObject();
+        jo.Remove("Links");
+        return jo;
+    }
+
+    internal static JsonNode? ObjectToJson(object value)
+    {
+        // Serializing as `object` applies the API client's handling of untyped values, e.g. large integers.
+        return value is JToken token ?
+            ToSystemTextJson.FromNewtonsoft(token) :
+            JsonSerializer.SerializeToNode(value, typeof(object), SerializationOptions.Options);
     }
 
     void WriteJsonValue(JsonNode? value)
