@@ -15,6 +15,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Text.Json.Nodes;
 using Seq.Api.Model.Events;
@@ -37,7 +38,9 @@ static class EventEntityJson
         {
             // Earlier versions relied on Serilog output formatting to show timestamps in local time; we'll need
             // to consider adding some compensating mechanism to `Seq.Syntax`.
-            ["@t"] = DateTimeOffset.ParseExact(evt.Timestamp, "o", CultureInfo.InvariantCulture)
+            ["@t"] = DateTimeOffset.ParseExact(
+                    evt.Timestamp ?? throw new InvalidDataException($"Event `{evt.Id}` has no timestamp."),
+                    "o", CultureInfo.InvariantCulture)
                 .ToLocalTime().ToString("o", CultureInfo.InvariantCulture)
         };
 
