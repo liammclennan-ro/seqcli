@@ -122,7 +122,7 @@ static class TraceTreeJObjectConverter
                 continue;
 
             selected ??= new JObject();
-            selected[columns[i]] = value as JToken ?? new JValue(value);
+            selected[columns[i]] = value as JToken ?? JToken.FromObject(value);
         }
 
         return selected;

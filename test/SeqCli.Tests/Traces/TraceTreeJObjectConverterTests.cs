@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SeqCli.Traces;
 using Xunit;
@@ -181,6 +182,26 @@ public class TraceTreeJObjectConverterTests
 
         var child = Assert.Single((JArray)document["root"]!["children"]!);
         Assert.Null(child["columns"]);
+    }
+
+    [Fact]
+    public void StructuredColumnValuesAreConverted()
+    {
+        const string nested = """{"Name":"Ana","Tags":["a",1,null]}""";
+
+        var document = ToJson(
+            ["User", "Items", "Existing"],
+            Span("a", null, columns:
+            [
+                new Dictionary<string, object?> { ["Name"] = "Ana", ["Tags"] = new List<object?> { "a", 1L, null } },
+                new List<object?> { new Dictionary<string, object?> { ["Id"] = 7L } },
+                JObject.Parse(nested)
+            ]));
+
+        var columns = document["root"]!["columns"]!;
+        Assert.Equal(nested, columns["User"]!.ToString(Formatting.None));
+        Assert.Equal("""[{"Id":7}]""", columns["Items"]!.ToString(Formatting.None));
+        Assert.Equal(nested, columns["Existing"]!.ToString(Formatting.None));
     }
 
     [Fact]
