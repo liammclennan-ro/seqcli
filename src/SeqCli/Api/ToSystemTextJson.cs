@@ -12,6 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Numerics;
 using System.Text.Json.Nodes;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -30,6 +34,10 @@ static class ToSystemTextJson
         {
             null => null,
             JToken token => FromNewtonsoft(token),
+            IReadOnlyDictionary<string, object?> members => new JsonObject(
+                members.Select(m => KeyValuePair.Create(m.Key, FromApiValue(m.Value)))),
+            IEnumerable<object?> elements => new JsonArray(elements.Select(FromApiValue).ToArray()),
+            BigInteger n => JsonNode.Parse(n.ToString(CultureInfo.InvariantCulture)),
             _ => EventJsonFormat.CreateScalar(value)
         };
     }
