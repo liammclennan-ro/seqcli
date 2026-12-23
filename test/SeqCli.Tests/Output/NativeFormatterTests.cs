@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Numerics;
 using Newtonsoft.Json.Linq;
 using Seq.Api.Model.Events;
 using SeqCli.Tests.Support;
@@ -98,6 +99,25 @@ public class NativeFormatterTests
         [
             Some.MakeEvent(e => e.Properties = Some.MakeProperties(("tags", new JArray("a", "b")))),
             "@Properties: {tags: ['a', 'b']}"
+        ],
+        [
+            Some.MakeEvent(e => e.Properties = Some.MakeProperties(("http", new Dictionary<string, object?>
+            {
+                ["content-type"] = "json",
+                ["request"] = new Dictionary<string, object?> { ["method"] = "GET", ["body"] = null }
+            }))),
+            "@Properties: {http: {'content-type': 'json', request: {method: 'GET', body: null}}}"
+        ],
+        [
+            Some.MakeEvent(e => e.Properties = Some.MakeProperties(("tags", new List<object?>
+            {
+                "a", 1L, new Dictionary<string, object?> { ["b"] = true }, new List<object?>()
+            }))),
+            "@Properties: {tags: ['a', 1, {b: true}, []]}"
+        ],
+        [
+            Some.MakeEvent(e => e.Properties = Some.MakeProperties(("n", BigInteger.Parse("123456789012345678901234567890")))),
+            "@Properties: {n: 123456789012345678901234567890}"
         ]
     ];
 

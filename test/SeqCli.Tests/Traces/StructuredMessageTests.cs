@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json.Nodes;
 using Newtonsoft.Json.Linq;
@@ -125,6 +126,38 @@ public class StructuredMessageTests
     {
         var (mt, _) = StructuredMessage.Read(new JArray("Took ", Hole("Elapsed")));
         Assert.Equal("Took {Elapsed}", mt);
+    }
+
+    [Fact]
+    public void PlainCollectionsAreRead()
+    {
+        var (mt, properties) = StructuredMessage.Read(new List<object?>
+        {
+            "Hello, {",
+            new Dictionary<string, object?> { ["name"] = "user.name", ["raw"] = "{user.name:x}", ["value"] = "Barney" },
+            new Dictionary<string, object?>
+            {
+                ["name"] = "Order",
+                ["value"] = new Dictionary<string, object?> { ["Id"] = 7L, ["Tags"] = new List<object?> { "a", null } }
+            },
+            new Dictionary<string, object?> { ["name"] = "Nothing", ["value"] = null },
+            new Dictionary<string, object?> { ["name"] = "Missing" },
+            " \n"
+        });
+
+        Assert.Equal("Hello, {{{user.name:x}{Order}{Nothing}{Missing}", mt);
+        Assert.Equal(
+            """{"user":{"name":"Barney"},"Order":{"Id":7,"Tags":["a",null]},"Nothing":null}""",
+            properties.ToJsonString());
+    }
+
+    [Fact]
+    public void UnexpectedPlainCellsAndTokensAreRejected()
+    {
+        Assert.Throws<InvalidDataException>(() => StructuredMessage.Read(new Dictionary<string, object?>()));
+        Assert.Throws<InvalidDataException>(() => StructuredMessage.Read(new List<object?> { 42L }));
+        Assert.Throws<InvalidDataException>(() => StructuredMessage.Read(new List<object?> { null }));
+        Assert.Throws<InvalidDataException>(() => StructuredMessage.Read(new List<object?> { new Dictionary<string, object?>() }));
     }
 
     [Fact]

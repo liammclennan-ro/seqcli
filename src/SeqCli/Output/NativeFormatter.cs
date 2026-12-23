@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using Seq.Api.Model.Data;
@@ -68,7 +69,7 @@ static partial class NativeFormatter
             ("@Timestamp", DateTimeOffset.Parse(evt.Timestamp).UtcDateTime),
             ("@Level", evt.Level ?? "Information"),
             ("@Message", evt.RenderedMessage),
-            ("@MessageTemplate", ReconstructTemplate(evt.MessageTemplateTokens)),
+            ("@MessageTemplate", ReconstructTemplate(evt.MessageTemplateTokens ?? [])),
             ("@EventType", ParseEventType(evt.EventType)),
             ("@Exception", evt.Exception ?? UndefinedValue),
             ("@Elapsed", evt.Elapsed ?? UndefinedValue),
@@ -117,7 +118,7 @@ static partial class NativeFormatter
         if (value is decimal
             or double or float or Half
             or byte or ushort or uint or ulong or UInt128 or
-            sbyte or short or int or long or Int128)
+            sbyte or short or int or long or Int128 or BigInteger)
         {
             output.Write(((IFormattable)value).ToString(null, CultureInfo.InvariantCulture));
             return;
@@ -137,17 +138,7 @@ static partial class NativeFormatter
         
         if (value is JArray ja)
         {
-            var first = true;
-            output.Write('[');
-            foreach (var element in ja)
-            {
-                if (first)
-                    first = false;
-                else
-                    output.Write(", ");
-                WriteValue(output, element);
-            }
-            output.Write(']');
+            WriteArray(output, ja);
             return;
         }
 
@@ -162,8 +153,36 @@ static partial class NativeFormatter
             WriteValue(output, jt.Value);
             return;
         }
+
+        if (value is IReadOnlyDictionary<string, object?> members)
+        {
+            WriteObject(output, false, members.Select(m => (m.Key, m.Value)));
+            return;
+        }
+
+        // Must follow the `Newtonsoft.Json` cases: all `JToken`s, including scalars, are enumerable.
+        if (value is IEnumerable<object?> elements)
+        {
+            WriteArray(output, elements);
+            return;
+        }
         
         WriteValue(output, value.ToString());
+    }
+
+    static void WriteArray(TextWriter output, IEnumerable<object?> elements)
+    {
+        var first = true;
+        output.Write('[');
+        foreach (var element in elements)
+        {
+            if (first)
+                first = false;
+            else
+                output.Write(", ");
+            WriteValue(output, element);
+        }
+        output.Write(']');
     }
 
     static void WriteMemberName(TextWriter output, string name)

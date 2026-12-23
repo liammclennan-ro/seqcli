@@ -15,8 +15,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
-using Newtonsoft.Json.Linq;
 using SeqCli.Api;
 
 namespace SeqCli.Traces;
@@ -30,10 +30,11 @@ static class StructuredMessage
     /// </summary>
     public static (string MessageTemplate, JsonObject Properties) Read(object? structuredMessage)
     {
-        if (structuredMessage is null or JValue { Type: JTokenType.Null })
+        var message = ToSystemTextJson.FromApiValue(structuredMessage);
+        if (message is null)
             return ("", new JsonObject());
 
-        if (structuredMessage is not JArray tokens)
+        if (message is not JsonArray tokens)
             throw new InvalidDataException($"Expected a structured message but found `{structuredMessage}`.");
 
         var templateTokens = new List<(bool IsText, string Text)>();
@@ -42,24 +43,24 @@ static class StructuredMessage
 
         foreach (var token in tokens)
         {
-            if (token is JObject hole)
+            if (token is JsonObject hole)
             {
-                var name = (hole["name"] as JValue)?.Value as string ??
+                var name = ReadString(hole["name"]) ??
                     throw new InvalidDataException("A message template hole is missing its `name`.");
 
                 // Currently ignores `formatted`.
-                templateTokens.Add((false, (hole["raw"] as JValue)?.Value as string ?? $"{{{name}}}"));
+                templateTokens.Add((false, ReadString(hole["raw"]) ?? $"{{{name}}}"));
 
-                if (hole.TryGetValue("value", out var value) && propertyNames.Add(name))
-                    SetPathProperty(properties, name, ToSystemTextJson.FromNewtonsoft(value));
+                if (hole.TryGetPropertyValue("value", out var value) && propertyNames.Add(name))
+                    SetPathProperty(properties, name, value?.DeepClone());
             }
-            else if (token is JValue { Type: JTokenType.String } text)
+            else if (ReadString(token) is { } text)
             {
-                templateTokens.Add((true, (string)text.Value!));
+                templateTokens.Add((true, text));
             }
             else
             {
-                throw new InvalidDataException($"Unexpected structured message token `{token}`.");
+                throw new InvalidDataException($"Unexpected structured message token `{token?.ToJsonString() ?? "null"}`.");
             }
         }
 
@@ -70,6 +71,9 @@ static class StructuredMessage
 
         return (templateText, properties);
     }
+
+    static string? ReadString(JsonNode? node)
+        => node?.GetValueKind() == JsonValueKind.String ? node.GetValue<string>() : null;
 
     // Message rendering resolves dotted hole names as paths into nested objects, so `a.b`
     // becomes member `b` of object `a`. If placing a value along the path would collide with a

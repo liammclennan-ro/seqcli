@@ -13,6 +13,7 @@
 // limitations under the License.
 
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using Seq.Api.Model.Events;
 using SeqCli.Output;
@@ -49,13 +50,23 @@ static class EventEntitySchema
         var name = NativeFormatter.MakeIdentifier(prefixPath, propertyName, optionalPrefix);
         yield return name;
         
-        if (depth < MaxAccessorPathDepth && propertyValue is JObject jo)
+        if (depth < MaxAccessorPathDepth)
         {
-            foreach (var child in jo.Properties())
+            foreach (var (childPropertyName, childValue) in EnumerateMembers(propertyValue))
             {
-                foreach (var childName in EnumerateAccessorPaths(name, false, child.Name, child.Value, depth + 1))
+                foreach (var childName in EnumerateAccessorPaths(name, false, childPropertyName, childValue, depth + 1))
                     yield return childName;
             }
         }
+    }
+
+    static IEnumerable<(string Name, object? Value)> EnumerateMembers(object? value)
+    {
+        return value switch
+        {
+            JObject jo => jo.Properties().Select(p => (p.Name, (object?)p.Value)),
+            IReadOnlyDictionary<string, object?> members => members.Select(m => (m.Key, m.Value)),
+            _ => []
+        };
     }
 }
