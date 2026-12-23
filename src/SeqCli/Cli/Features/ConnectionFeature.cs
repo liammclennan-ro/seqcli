@@ -12,14 +12,18 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System.Diagnostics.CodeAnalysis;
 using SeqCli.Util;
 
 namespace SeqCli.Cli.Features;
 
 class ConnectionFeature : CommandFeature
 {
+    [MemberNotNullWhen(true, nameof(Url))]
     public bool IsUrlSpecified => Url != null;
+    [MemberNotNullWhen(true, nameof(ApiKey))]
     public bool IsApiKeySpecified => ApiKey != null;
+    [MemberNotNullWhen(true, nameof(ProfileName))]
     public bool IsProfileNameSpecified => ProfileName != null;
 
     public string? Url { get; set; }

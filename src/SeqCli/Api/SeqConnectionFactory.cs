@@ -27,7 +27,7 @@ static class SeqConnectionFactory
         return new SeqConnection(url, apiKey);
     }
         
-    public static (string? serverUrl, string? apiKey) GetConnectionDetails(ConnectionFeature connection, SeqCliConfig config)
+    public static (string serverUrl, string? apiKey) GetConnectionDetails(ConnectionFeature connection, SeqCliConfig config)
     {
         if (connection == null) throw new ArgumentNullException(nameof(connection));
 
