@@ -86,7 +86,12 @@ abstract class UpdateCommand: Command
         var entityTemplate = new EntityTemplate(_resourceGroupName, templateName, template);
         var state = new TemplateImportState();
         state.AddOrUpdateCreatedEntityId(templateName, id.Value);
-        await TemplateSetImporter.ImportAsync([entityTemplate], connection, new Dictionary<string, JsonTemplate>(), state, merge: false);
+        var err = await TemplateSetImporter.ImportAsync([entityTemplate], connection, new Dictionary<string, JsonTemplate>(), state, merge: false);
+        if (err != null)
+        {
+            Log.Error("Update failed: {Error}", err);
+            return 1;
+        }
         
         return 0;
     }

@@ -7,6 +7,7 @@ using Xunit;
 
 namespace SeqCli.EndToEnd.Sample;
 
+[CliTestCase(MinimumApiVersion = "2026.1.0")]
 public class SampleSetupTestCase : ICliTestCase
 {
     public async Task ExecuteAsync(SeqConnection connection, ILogger logger, CliCommandRunner runner)

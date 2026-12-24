@@ -73,7 +73,10 @@ static class TemplateSetImporter
 
         // O(Ntemplates) - easy target for optimization with some caching.
         var resourceGroupLink = template.ResourceGroup + "Resources";
-        var link = apiRoot.Links.Single(l => resourceGroupLink.Equals(l.Key, StringComparison.OrdinalIgnoreCase));
+        var link = apiRoot.Links.SingleOrDefault(l => resourceGroupLink.Equals(l.Key, StringComparison.OrdinalIgnoreCase));
+        if (link.Key == null)
+            return $"The template `{template.Name}` can't be imported because the server (version {apiRoot.Version}) doesn't support `{template.ResourceGroup}`.";
+
         var resourceGroup = await connection.Client.GetAsync<ResourceGroup>(apiRoot, link.Key);
         
         // ExpressionIndexes with mapped ids or identical expressions are assumed to be equivalent.

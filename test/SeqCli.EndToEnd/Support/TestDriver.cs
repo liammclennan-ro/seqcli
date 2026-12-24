@@ -44,7 +44,8 @@ class TestDriver
             {
                 skippedCount++;
                 Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine("SKIP");
+                Console.WriteLine($"SKIP {testCase.Value.Description}");
+                Console.ResetColor();
                 return;
             }
 
@@ -53,7 +54,7 @@ class TestDriver
                 await testCase.Value.ExecuteTestCaseAsync();
                 passedCount++;
                 Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("PASS");
+                Console.WriteLine($"PASS {testCase.Value.Description}");
                 Console.ResetColor();
             }
             catch (Exception ex)
@@ -63,7 +64,7 @@ class TestDriver
                 Console.Write(testCase.Value.Output);
 
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("FAIL");
+                Console.WriteLine($"FAIL {testCase.Value.Description}");
                 Console.WriteLine(ex);
                 Console.ResetColor();
             }
