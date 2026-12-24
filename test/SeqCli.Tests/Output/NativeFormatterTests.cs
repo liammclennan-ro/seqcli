@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using Newtonsoft.Json.Linq;
 using Seq.Api.Model.Events;
 using SeqCli.Tests.Support;
 using Xunit;
@@ -73,31 +72,31 @@ public class NativeFormatterTests
         [Some.MakeEvent(e => e.Properties = Some.MakeProperties(("b", true))), "@Properties: {b: true}"],
         [Some.MakeEvent(e => e.Properties = Some.MakeProperties(("z", null))), "@Properties: {z: null}"],
         [
-            Some.MakeEvent(e => e.Resource = Some.MakeProperties(("service", new JObject { ["name"] = "web" }))),
+            Some.MakeEvent(e => e.Resource = Some.MakeProperties(("service", new Dictionary<string, object?> { ["name"] = "web" }))),
             "@Resource: {service: {name: 'web'}}"
         ],
         [
-            Some.MakeEvent(e => e.Resource = Some.MakeProperties(("service", new JObject { ["name"] = "web", ["version"] = "1.0" }))),
+            Some.MakeEvent(e => e.Resource = Some.MakeProperties(("service", new Dictionary<string, object?> { ["name"] = "web", ["version"] = "1.0" }))),
             "@Resource: {service: {name: 'web', version: '1.0'}}"
         ],
         [
-            Some.MakeEvent(e => e.Resource = Some.MakeProperties(("service", new JObject { ["namespace"] = new JObject { ["name"] = "web" } }))),
+            Some.MakeEvent(e => e.Resource = Some.MakeProperties(("service", new Dictionary<string, object?> { ["namespace"] = new Dictionary<string, object?> { ["name"] = "web" } }))),
             "@Resource: {service: {namespace: {name: 'web'}}}"
         ],
         [
-            Some.MakeEvent(e => e.Properties = Some.MakeProperties(("http", new JObject { ["request"] = new JObject { ["method"] = "GET" } }))),
+            Some.MakeEvent(e => e.Properties = Some.MakeProperties(("http", new Dictionary<string, object?> { ["request"] = new Dictionary<string, object?> { ["method"] = "GET" } }))),
             "@Properties: {http: {request: {method: 'GET'}}}"
         ],
         [
-            Some.MakeEvent(e => e.Scope = Some.MakeProperties(("db", new JObject { ["system"] = "postgres" }))),
+            Some.MakeEvent(e => e.Scope = Some.MakeProperties(("db", new Dictionary<string, object?> { ["system"] = "postgres" }))),
             "@Scope: {db: {system: 'postgres'}}"
         ],
         [
-            Some.MakeEvent(e => e.Properties = Some.MakeProperties(("http", new JObject { ["content-type"] = "json" }))),
+            Some.MakeEvent(e => e.Properties = Some.MakeProperties(("http", new Dictionary<string, object?> { ["content-type"] = "json" }))),
             "@Properties: {http: {'content-type': 'json'}}"
         ],
         [
-            Some.MakeEvent(e => e.Properties = Some.MakeProperties(("tags", new JArray("a", "b")))),
+            Some.MakeEvent(e => e.Properties = Some.MakeProperties(("tags", new object?[] { "a", "b" }))),
             "@Properties: {tags: ['a', 'b']}"
         ],
         [

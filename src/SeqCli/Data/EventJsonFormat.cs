@@ -13,6 +13,8 @@
 // limitations under the License.
 
 using System;
+using System.Globalization;
+using System.Numerics;
 using System.Text.Json.Nodes;
 
 namespace SeqCli.Data;
@@ -46,6 +48,8 @@ static class EventJsonFormat
             float n => JsonValue.Create(n),
             double n => JsonValue.Create(n),
             decimal n => JsonValue.Create(n),
+            // An integer outside the range of the types above; `JsonValue` has no factory method for these.
+            BigInteger n => JsonNode.Parse(n.ToString(CultureInfo.InvariantCulture)),
             TimeSpan ts => JsonValue.Create(ts.ToString("c")),
             DateTime dt => JsonValue.Create(dt),
             DateTimeOffset dto => JsonValue.Create(dto),

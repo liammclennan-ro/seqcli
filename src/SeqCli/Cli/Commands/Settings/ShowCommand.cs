@@ -13,8 +13,11 @@
 // limitations under the License.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Seq.Api.Serialization;
 using SeqCli.Api;
 using SeqCli.Cli.Features;
 using SeqCli.Config;
@@ -24,6 +27,8 @@ namespace SeqCli.Cli.Commands.Settings;
 [Command("setting", "show", "Print the current value of a runtime-configurable server setting")]
 class ShowCommand: Command
 {
+    static readonly JsonSerializerOptions IndentedJsonOptions = new(SerializationOptions.Options) { WriteIndented = true };
+
     readonly ConnectionFeature _connection;
     readonly SettingNameFeature _name;
     readonly StoragePathFeature _storagePath;
@@ -44,7 +49,14 @@ class ShowCommand: Command
 
         if (setting.Value != null)
         {
-            Console.Write(setting.Value is IFormattable f ? f.ToString(null, CultureInfo.InvariantCulture) : setting.Value.ToString());
+            Console.Write(setting.Value switch
+            {
+                IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
+                // The Seq API client reads objects as dictionaries, and arrays as lists.
+                IEnumerable<KeyValuePair<string, object?>> or IEnumerable<object?> =>
+                    JsonSerializer.Serialize(setting.Value, setting.Value.GetType(), IndentedJsonOptions),
+                _ => setting.Value.ToString()
+            });
         }
 
         return 0;

@@ -13,7 +13,9 @@
 // limitations under the License.
 
 using System;
+using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Seq.Api.Model.Signals;
 using Seq.Api.Serialization;
@@ -103,6 +105,17 @@ class ImportCommand : Command
         return 0;
     }
 
+    // As the API client reads signals, except that enum values may also be numbers.
+    static readonly JsonSerializerOptions SerializerOptions = CreateSerializerOptions();
+
+    static JsonSerializerOptions CreateSerializerOptions()
+    {
+        var options = new JsonSerializerOptions(SerializationOptions.Options);
+        var enums = options.Converters.IndexOf(options.Converters.OfType<JsonStringEnumConverter>().Single());
+        options.Converters[enums] = new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: true);
+        return options;
+    }
+
     internal static SignalEntity? ReadSignal(string json)
-        => JsonSerializer.Deserialize<SignalEntity>(json, SerializationOptions.Options);
+        => JsonSerializer.Deserialize<SignalEntity>(json, SerializerOptions);
 }

@@ -19,7 +19,6 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
-using Newtonsoft.Json.Linq;
 using Seq.Api.Model.Data;
 using Seq.Api.Model.Events;
 using Seq.Api.Model.Shared;
@@ -136,37 +135,19 @@ static partial class NativeFormatter
             return;
         }
         
-        if (value is JArray ja)
-        {
-            WriteArray(output, ja);
-            return;
-        }
-
-        if (value is JObject jo)
-        {
-            WriteObject(output, false, jo.Properties().Select(p => (p.Name, (object?)p.Value)));
-            return;
-        }
-
-        if (value is JValue jt)
-        {
-            WriteValue(output, jt.Value);
-            return;
-        }
-
-        if (value is IReadOnlyDictionary<string, object?> members)
+        // Objects and arrays as the Seq API client reads them.
+        if (value is IEnumerable<KeyValuePair<string, object?>> members)
         {
             WriteObject(output, false, members.Select(m => (m.Key, m.Value)));
             return;
         }
 
-        // Must follow the `Newtonsoft.Json` cases: all `JToken`s, including scalars, are enumerable.
         if (value is IEnumerable<object?> elements)
         {
             WriteArray(output, elements);
             return;
         }
-        
+
         WriteValue(output, value.ToString());
     }
 

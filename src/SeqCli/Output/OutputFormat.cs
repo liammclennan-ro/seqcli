@@ -36,6 +36,8 @@ sealed class OutputFormat
     // See https://no-color.org for semantics.
     const string NoColorEnvironmentVariable = "NO_COLOR";
 
+    static readonly JsonSerializerOptions IndentedJsonOptions = new(SerializationOptions.Options) { WriteIndented = true };
+
     readonly OutputSyntax _syntax;
     readonly ExpressionTemplate? _eventFormatter;
     readonly ExpressionTemplate _jsonValueFormatter;
@@ -251,6 +253,9 @@ sealed class OutputFormat
                 or Int128 => ((IFormattable)value).ToString(null, CultureInfo.InvariantCulture),
             DateTime dt => dt.ToString("o"),
             DateTimeOffset dto => dto.ToString("o"),
+            // The Seq API client reads objects as dictionaries, and arrays as lists.
+            IEnumerable<KeyValuePair<string, object?>> or IEnumerable<object?> =>
+                JsonSerializer.Serialize(value, value.GetType(), IndentedJsonOptions),
             _ => value.ToString() ?? ""
         };
     }

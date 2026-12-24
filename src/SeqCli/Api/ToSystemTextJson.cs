@@ -13,9 +13,7 @@
 // limitations under the License.
 
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Numerics;
 using System.Text.Json.Nodes;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -26,7 +24,8 @@ namespace SeqCli.Api;
 static class ToSystemTextJson
 {
     /// <summary>
-    /// Convert a value deserialized by the Seq API client into its `System.Text.Json` equivalent.
+    /// Convert a value deserialized by the Seq API client into its `System.Text.Json` equivalent. The client reads
+    /// objects as dictionaries, and arrays as lists.
     /// </summary>
     public static JsonNode? FromApiValue(object? value)
     {
@@ -37,12 +36,11 @@ static class ToSystemTextJson
             IReadOnlyDictionary<string, object?> members => new JsonObject(
                 members.Select(m => KeyValuePair.Create(m.Key, FromApiValue(m.Value)))),
             IEnumerable<object?> elements => new JsonArray(elements.Select(FromApiValue).ToArray()),
-            BigInteger n => JsonNode.Parse(n.ToString(CultureInfo.InvariantCulture)),
             _ => EventJsonFormat.CreateScalar(value)
         };
     }
-    
-    /// Conversion helper for values retrieved through the Seq API client.
+
+    /// Conversion helper for JSON documents that SeqCli builds with Newtonsoft.Json.
     public static JsonNode? FromNewtonsoft(JToken token)
     {
         if (token is JValue { Value: null })

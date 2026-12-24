@@ -117,7 +117,7 @@ class CreateCommand : Command
             if (!ValidateSettingName(overridable))
                 return 1;
             
-            instance.InvocationOverridableSettings!.Add(overridable);
+            instance.InvocationOverridableSettings.Add(overridable);
         }
         
         instance = await connection.AppInstances.AddAsync(instance);
