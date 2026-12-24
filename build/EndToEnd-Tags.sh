@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Runs the end-to-end tests against the highest `datalust/seq` build of each recent minor version.
+# Runs the end-to-end tests against the highest `datalust/seq` build of each minor version, from 2025.1.14117 onwards.
 #
 #   ./build/EndToEnd-Tags.sh [-n COUNT] [-s] [-d] [-l LICENSE_FILE] [TEST_CASE...]
 #
-#   -n COUNT         number of minor versions to test (default 5)
+#   -n COUNT         test only the newest COUNT minor versions (default all)
 #   -s               stable builds only; skip `-pre` tags
 #   -d               dry run: list the tags and exit
 #   -l LICENSE_FILE  license certificate, to include the multi-user tests
@@ -13,7 +13,7 @@
 # Runs are sequential because the tests always listen on the same ports. Requires bash, curl, jq, docker, and dotnet.
 set -euo pipefail
 
-count=5 pre='(-pre)?' dry_run=false license=/dev/null
+minimum=2025.1.14117 count=0 pre='(-pre)?' dry_run=false license=/dev/null
 while getopts 'n:sdl:h' opt; do
     case $opt in
         n) count=$OPTARG ;;
@@ -25,7 +25,7 @@ while getopts 'n:sdl:h' opt; do
     esac
 done
 shift $((OPTIND - 1))
-[[ $count =~ ^[1-9][0-9]*$ ]] || { echo "COUNT must be a positive number" >&2; exit 2; }
+[[ $count =~ ^(0|[1-9][0-9]*)$ ]] || { echo "COUNT must be a number" >&2; exit 2; }
 
 cd "$(dirname "$0")/.."
 project=test/SeqCli.EndToEnd/SeqCli.EndToEnd.csproj
@@ -39,9 +39,12 @@ while [[ -n $url ]]; do
     url=$(jq -r '.next // empty' <<<"$page")
 done
 
-# Highest version first, keeping the first build seen for each `major.minor`.
+# Highest version first, keeping the first build seen for each `major.minor`, and nothing older than the minimum.
 mapfile -t tags < <(grep -E "^[0-9]{4}\.[0-9]+\.[0-9]+$pre\$" <<<"$all_tags" | sort -t. -k1,1nr -k2,2nr -k3,3nr |
-    awk -F. -v count="$count" '!seen[$1 "." $2]++ && ++n <= count')
+    awk -F. -v count="$count" -v minimum="$minimum" '
+        BEGIN { split(minimum, m, ".") }
+        $1 != m[1] ? $1 < m[1] : $2 != m[2] ? $2 < m[2] : $3 + 0 < m[3] + 0 { next }
+        !seen[$1 "." $2]++ && (count == 0 || ++n <= count)')
 [[ ${#tags[@]} -gt 0 ]] || { echo "No matching tags were found" >&2; exit 1; }
 
 printf 'datalust/seq:%s\n' "${tags[@]}"
